@@ -1,5 +1,7 @@
 import streamlit as st
 import pandas as pd 
+import plotly.express as px
+
 st.set_page_config(
   page_title="CSV Data Explorer",
   page_icon="📈",
@@ -24,6 +26,7 @@ if uploaded_file is not None:
         st.metric("Missing Values",df.isnull().sum().sum())
     with col4:
         st.metric("Duplicated Values",df.duplicated().sum().sum())
+
 
     # data preview
     with st.expander("Show Dataset"):
@@ -55,13 +58,37 @@ if uploaded_file is not None:
         filter_value=st.selectbox("choose a value",df[filter_column].dropna().unique(),key="filter_value")
         filtered_df=df[df[filter_column] == filter_value]
         st.write(f"Filtered rows:{filtered_df.shape[0]}")
-        
 
+        
     st.dataframe(
         filtered_df,
         use_container_width=True
     )
+    csv= filtered_df.to_csv(index =False).encode("utf-8")
+    st.download_button("Download Filtered Data",
+                       data=csv,
+                       file_name="filtered_data.csv",
+                      mime="text/csv")
+    
+    #graphs
+    with st. container(border=True):
+        st.subheader("Graphs")
+        graph_column=st.selectbox("Select a column",df.select_dtypes(include="number").columns,key="graph_column")  
+    
+        graph_type=st.selectbox("Select a graph type",["Histogram","Box plot"])
+        
+        if graph_type=="Histogram":
+            bins=st.slider("Number of bins",min_value=5,max_value=100,value=20)
+            fig=px.histogram(df,nbins=bins,x=graph_column,title=f"Distribution of {graph_column}")
 
+            
+        else:
+
+            fig = px.box(df,y=graph_column,title=f"Box plot of{graph_column}")
+        
+        st.plotly_chart(fig,use_container_width=True)
+        
+    
 
 else:
     st.info("Upload a CSV file to get started")
