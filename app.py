@@ -6,5 +6,28 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("📈 CSV Data Explorer")
-st.write("Choose a page from the sidebar.")
+data_overview = st.Page(
+    "pages/1_Data_Overview.py",
+    title="Data Overview",
+    icon="📊"
+)
+
+numeric_analysis = st.Page(
+    "pages/2_Numeric_Analysis.py",
+    title="Numeric Analysis",
+    icon="📈"
+)
+
+graphs = st.Page(
+    "pages/3_Graphs.py",
+    title="Graphs",
+    icon="📉"
+)
+
+navigation = st.navigation([
+    data_overview,
+    numeric_analysis,
+    graphs
+])
+
+navigation.run()
